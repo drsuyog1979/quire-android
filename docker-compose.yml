@@ -2,7 +2,7 @@
 # Open http://<this computer's address>:8787 and sign in with QUIRE_PASSWORD.
 services:
   quire:
-    image: ghcr.io/drsuyog1979/quire:latest   # :voice for the natural read-aloud voice
+    image: ghcr.io/drsuyog1979/quire-server:latest   # :voice for the natural read-aloud voice
     restart: unless-stopped
     ports:
       - "8787:8787"

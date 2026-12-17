@@ -1,0 +1,21 @@
+# Quire for your own books. Edit the two lines marked EDIT, then: docker compose up -d
+# Open http://<this computer's address>:8787 and sign in with QUIRE_PASSWORD.
+services:
+  quire:
+    image: ghcr.io/drsuyog1979/quire:latest   # :voice for the natural read-aloud voice
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    volumes:
+      - ~/Books:/books        # EDIT: the folder with your EPUBs (subfolders become shelves)
+      - ./quire-data:/data    # Quire's database, covers and voice audio
+    environment:
+      QUIRE_PASSWORD: "change-me"   # EDIT: the password for the apps and the Kindle
+      TZ: "Asia/Kolkata"            # your time zone
+      # Read aloud with a natural voice (use the :voice image; downloads ~330 MB once):
+      # QUIRE_TTS_ENGINE: "kokoro"
+      # Claude features (Ask the book, X-Ray, Define, What next?) with an Anthropic API key:
+      # QUIRE_AI: "api"
+      # ANTHROPIC_API_KEY: "sk-ant-..."
+      # QUIRE_READER: "Asha, a teacher who reads history and crime novels"
+      # QUIRE_TASTE: "Alternates fiction and non-fiction; likes short books."

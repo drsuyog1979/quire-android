@@ -1,6 +1,6 @@
 # Quire
 
-A reading app for your own EPUBs, synced across iPhone, iPad, Android, the web and KOReader on a Kindle. This page has the apps (see Releases) and the server setup.
+A reading app for your own EPUBs, synced across iPhone, iPad, Android, the web and KOReader on a Kindle. This page has the apps (see [Releases](https://github.com/drsuyog1979/quire-android/releases)) and the server setup.
 
 The server runs on a computer of yours that stays on and serves the
 EPUBs in one of your folders. The iPhone, iPad, Android and web apps, and KOReader on a Kindle,
@@ -15,10 +15,11 @@ You need:
 
 ## 1. Start the server (Docker)
 
-Make a folder, put [`docker-compose.yml`](docker-compose.yml) from this page in it, and change the two lines
+Make a folder and put [`docker-compose.yml`](docker-compose.yml) in it. Then change the lines
 marked `EDIT`:
 - your books folder;
-- `QUIRE_PASSWORD`, which you will type into the apps and the Kindle.
+- `QUIRE_PASSWORD`, which you will type into the apps, the Kindle and the Claude connector;
+- your time zone.
 
 Then run:
 
@@ -28,8 +29,7 @@ docker compose up -d
 
 Open `http://<computer's address>:8787` in a browser and sign in with the password.
 
-On a Raspberry Pi or ARM Mac the same image works. For the natural read-aloud voice, change
-the image tag to `:voice`.
+The image runs on ordinary PCs and on ARM machines (Raspberry Pi 4/5, Apple Silicon).
 
 ## 2. Reach it from outside the house
 
@@ -49,9 +49,8 @@ password does the protecting.
 ## 3. Phones and tablets
 
 - **Android:** in [Obtainium](https://github.com/ImranR98/Obtainium), add
-  `https://github.com/drsuyog1979/quire-android`. You can also download the APK from
-  [Releases](https://github.com/drsuyog1979/quire-android/releases).
-- **iPhone / iPad:** download the latest `ios-v…` IPA from Releases (listed as a pre-release). Sideload it with
+  `https://github.com/drsuyog1979/quire-android`. You can also download the APK from that page.
+- **iPhone / iPad:** download the latest `ios-v…` IPA from the same page (listed as a pre-release). Sideload it with
   Sideloadly or AltStore using your own Apple ID. With a free Apple ID, it must be re-signed every
   7 days.
 
@@ -73,15 +72,76 @@ is optional. Then sign in with your password. Long-press the app icon and choose
 
 ## 5. Optional extras
 
-All of these are set with environment variables in `docker-compose.yml` or `quire.env`. Restart
-Quire after a change.
+Each extra is one or two lines in `docker-compose.yml`. Uncomment them, then run
+`docker compose up -d` again.
 
-| What | Setting |
-|---|---|
-| Natural read-aloud voice (Kokoro) | `:voice` image and `QUIRE_TTS_ENGINE=kokoro` (downloads ~330 MB once; a 4-core PC reads about 2–3× faster than real time) |
-| Claude features: Ask the book (spoiler-free), X-Ray, Define, "What next?" | `QUIRE_AI=api` and `ANTHROPIC_API_KEY=…` (Anthropic API, pay-per-use) |
-| Tell Claude who you are | `QUIRE_READER="Asha, a teacher who reads history and crime"`, `QUIRE_TASTE="Alternates fiction and non-fiction"` |
-| Time zone for KOReader dates | `TZ` or `QUIRE_TZ`, e.g. `Asia/Kolkata` |
+### Natural read-aloud voice
+
+Use the `quire-server:voice` image and set `QUIRE_TTS_ENGINE: "kokoro"`. The first start
+downloads about 330 MB. A 4-core PC reads 2–3× faster than real time, and Quire builds whole
+chapters ahead so you can listen offline. Without this, read-aloud uses the phone's own voices.
+
+### Claude features: Ask the book, X-Ray, Define and Words, What next?
+
+- **Ask the book**: questions about what you have read so far. Claude sees the text only up
+  to your page, so it can't spoil anything.
+- **X-Ray**: people, places and ideas so far.
+- **Define**: a word's meaning in its sentence, saved to your Words list.
+- **What next?**: suggestions from your reading log, based on what you finished, set aside,
+  rated and highlighted.
+
+These appear once Claude is set up, in one of two ways:
+
+1. **Your Claude subscription (Pro or Max)**, with no API costs. Make a sign-in token:
+   ```sh
+   docker exec -it quire claude setup-token
+   ```
+   This opens a sign-in link. When you finish, it prints a token that starts with
+   `sk-ant-oat01-`. Put it in `docker-compose.yml`:
+   ```yaml
+   QUIRE_AI: "cli"
+   CLAUDE_CODE_OAUTH_TOKEN: "sk-ant-oat01-..."
+   ```
+2. **An Anthropic API key** (pay per use, from console.anthropic.com):
+   ```yaml
+   QUIRE_AI: "api"
+   ANTHROPIC_API_KEY: "sk-ant-api03-..."
+   ```
+
+To make the answers fit you, also add `QUIRE_READER` (who you are) and `QUIRE_TASTE`
+(what you like):
+```yaml
+QUIRE_READER: "Asha, a teacher who reads history and crime novels"
+QUIRE_TASTE: "Alternates fiction and non-fiction; fiction must move fast."
+```
+
+Where to find them: the ✦ button at the top of the reader opens Ask, X-Ray and Words. When you
+select text, **Define** and **Ask** appear. **What next?** is at the top of the Reading log, the
+chart button in the library.
+
+### Claude connector: ask Claude about your library
+
+This lets Claude (claude.ai and the Claude apps) read your library, reading log, highlights
+and words. You can then ask things like "What did I highlight about habits?" or "Suggest my
+next book". It needs a public **https** address that reaches port 8106. With Tailscale Funnel:
+
+```sh
+tailscale funnel --bg --https=8443 8106
+```
+
+Set it in `docker-compose.yml`, then run `docker compose up -d`:
+```yaml
+QUIRE_MCP_BASE_URL: "https://my-pc.tailnet.ts.net:8443"
+QUIRE_READER_NAME: "Asha"
+```
+
+To add it, go to Claude → **Settings → Connectors → Add custom connector**. Name it Quire and use
+the URL `https://my-pc.tailnet.ts.net:8443/mcp`. Click **Connect**, enter your Quire password,
+and allow it. In a chat, turn Quire on in the tools menu.
+
+### Time zone
+
+Set `TZ` (e.g. `Asia/Kolkata`), so that KOReader's reading dates land on the right day.
 
 ## Updating
 

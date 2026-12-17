@@ -1,21 +1,35 @@
-# Quire for your own books. Edit the two lines marked EDIT, then: docker compose up -d
+# Quire for your own books. Edit the lines marked EDIT, then: docker compose up -d
 # Open http://<this computer's address>:8787 and sign in with QUIRE_PASSWORD.
 services:
   quire:
-    image: ghcr.io/drsuyog1979/quire-server:latest   # :voice for the natural read-aloud voice
+    image: ghcr.io/drsuyog1979/quire-server:latest   # :voice adds the natural read-aloud voice
+    container_name: quire
     restart: unless-stopped
     ports:
-      - "8787:8787"
+      - "8787:8787"     # Quire
+      - "8106:8106"     # Claude connector (only if QUIRE_MCP_BASE_URL is set)
     volumes:
       - ~/Books:/books        # EDIT: the folder with your EPUBs (subfolders become shelves)
-      - ./quire-data:/data    # Quire's database, covers and voice audio
+      - ./quire-data:/data    # Quire's database, covers, voice audio, Claude sign-in
     environment:
-      QUIRE_PASSWORD: "change-me"   # EDIT: the password for the apps and the Kindle
-      TZ: "Asia/Kolkata"            # your time zone
-      # Read aloud with a natural voice (use the :voice image; downloads ~330 MB once):
+      QUIRE_PASSWORD: "change-me"   # EDIT: the password for the apps, the Kindle and the connector
+      TZ: "Asia/Kolkata"            # EDIT: your time zone
+
+      # --- Read aloud with a natural voice (needs the :voice image; downloads ~330 MB once)
       # QUIRE_TTS_ENGINE: "kokoro"
-      # Claude features (Ask the book, X-Ray, Define, What next?) with an Anthropic API key:
+
+      # --- Claude features: Ask the book, X-Ray, Define + Words, What next?
+      # Either your Claude subscription (Pro/Max). Get the token with: docker exec -it quire claude setup-token
+      # QUIRE_AI: "cli"
+      # CLAUDE_CODE_OAUTH_TOKEN: "sk-ant-oat01-..."
+      # Or an Anthropic API key (pay per use):
       # QUIRE_AI: "api"
-      # ANTHROPIC_API_KEY: "sk-ant-..."
+      # ANTHROPIC_API_KEY: "sk-ant-api03-..."
+      # Tell Claude who you are, for answers and recommendations that fit you:
       # QUIRE_READER: "Asha, a teacher who reads history and crime novels"
-      # QUIRE_TASTE: "Alternates fiction and non-fiction; likes short books."
+      # QUIRE_TASTE: "Alternates fiction and non-fiction; fiction must move fast."
+
+      # --- Claude connector: ask Claude (claude.ai, the Claude apps) about your library and highlights.
+      # Needs a public https address that reaches port 8106 (see the guide).
+      # QUIRE_MCP_BASE_URL: "https://my-pc.tailnet.ts.net:8443"
+      # QUIRE_READER_NAME: "Asha"

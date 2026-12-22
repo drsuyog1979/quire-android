@@ -91,9 +91,17 @@ Each extra is one or two lines in `docker-compose.yml`. Uncomment them, then run
 
 ### Natural read-aloud voice
 
-Use the `quire-server:voice` image and set `QUIRE_TTS_ENGINE: "kokoro"`. The first start
-downloads about 330 MB. A 4-core PC reads 2–3× faster than real time, and Quire builds whole
-chapters ahead so you can listen offline. Without this, read-aloud uses the phone's own voices.
+Use the `quire-server:voice` image and set `QUIRE_TTS_ENGINE`:
+
+- `"mesmer"`: the ten [Mesmer voices](https://huggingface.co/mesmertech/mesm-tts) (US and UK
+  English). Each is a download of about 5 MB on first use, and they are quick even on a small
+  computer.
+- `"kokoro"`: the Kokoro voices (English and Hindi). The first start downloads about 330 MB, and a
+  4-core PC reads 2–3× faster than real time.
+- `"kokoro,mesmer"`: both.
+
+Pick the voice in the player's options. The voices run on your server, so the book's text stays
+there, and Quire builds whole chapters ahead so you can listen offline. Without this, read-aloud uses the phone's own voices.
 
 ### Claude features: Ask the book, X-Ray, Define and Words, What next?
 

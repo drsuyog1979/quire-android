@@ -1,15 +1,27 @@
 # Quire
 
-A reading app for your own EPUBs, synced across iPhone, iPad, Android, the web and KOReader on a Kindle. This page has the apps (see [Releases](https://github.com/drsuyog1979/quire-android/releases)) and the server setup.
+A reading app for your own EPUBs and PDFs, synced across iPhone, iPad, Android, the web and KOReader on a Kindle. This page has the apps (see [Releases](https://github.com/drsuyog1979/quire-android/releases)) and the server setup.
 
 The server runs on a computer of yours that stays on and serves the
-EPUBs in one of your folders. The iPhone, iPad, Android and web apps, and KOReader on a Kindle,
+EPUBs and PDFs in one of your folders. The iPhone, iPad, Android and web apps, and KOReader on a Kindle,
 all sync to it: reading position, highlights, notes, bookmarks and the reading log. Nothing
 goes to anyone else's server.
 
+What you get:
+- a reader with themes, pinch-to-zoom text, bookmarks, a contents and highlights sheet, and
+  reading statistics (time per day, streaks, pace) that include the Kindle;
+- **PDFs** as one book with two views: the original pages, or the text reflowed to fit the
+  screen. Highlights and position sync with KOReader. Scanned PDFs are read with OCR
+  (English);
+- read-aloud with the phone's voices, or a natural server voice you can download for offline
+  listening;
+- a reading log, a commonplace book of every highlight, and Goodreads-style export;
+- optionally, Claude: an **Ask** chat for each book, X-Ray, word meanings and "What next?"
+  suggestions (see section 5).
+
 You need:
 - a computer that stays on: a Linux PC, a Mac, a NAS or a Raspberry Pi 4/5 with Docker;
-- a folder of EPUBs. Subfolders become shelves. If KOReader keeps its `.sdr` folders next to
+- a folder of EPUBs and PDFs. Subfolders become shelves. If KOReader keeps its `.sdr` folders next to
   the books (Syncthing works well for this), Quire also reads their highlights and finished
   dates.
 
@@ -54,6 +66,8 @@ password does the protecting.
   Sideloadly or AltStore using your own Apple ID. With a free Apple ID, it must be re-signed every
   7 days.
 
+Use the latest Android app (0.5.1 or later), so **+** in the library can add EPUBs and PDFs from the phone.
+
 On first launch, enter your server address. A fallback address, such as the home Wi-Fi one,
 is optional. Then sign in with your password. Long-press the app icon and choose
 **Server settings** to change the address later.
@@ -63,7 +77,7 @@ is optional. Then sign in with your password. Long-press the app icon and choose
 1. Download `http://<server>:8787/quire.koplugin.zip`, unzip it, and copy the
    `quire.koplugin` folder to `koreader/plugins/` on the Kindle. Restart KOReader.
 2. Open a book, then go to **Tools → Quire sync**. Set the server address and the password. This
-   syncs highlights, notes, bookmarks and reading time.
+   syncs highlights, notes, bookmarks and reading time, for EPUBs and PDFs.
 3. Go to **Tools → Progress sync**:
    - set **Custom sync server** to the same address;
    - register or log in with any username and the same password;
@@ -83,8 +97,10 @@ chapters ahead so you can listen offline. Without this, read-aloud uses the phon
 
 ### Claude features: Ask the book, X-Ray, Define and Words, What next?
 
-- **Ask the book**: questions about what you have read so far. Claude sees the text only up
-  to your page, so it can't spoil anything.
+- **Ask**: an open-ended chat with Claude for each book. It knows the book, your place and your
+  highlights, can search the web, and keeps the conversation on your server. Asking again after
+  a restart or on another device carries on from there. `QUIRE_CHAT_MODEL` picks the model
+  (default: Sonnet). With an API key, Claude sees the text up to your page rather than the whole book.
 - **X-Ray**: people, places and ideas so far.
 - **Define**: a word's meaning in its sentence, saved to your Words list.
 - **What next?**: suggestions from your reading log, based on what you finished, set aside,
@@ -121,8 +137,8 @@ chart button in the library.
 
 ### Claude connector: ask Claude about your library
 
-This lets Claude (claude.ai and the Claude apps) read your library, reading log, highlights
-and words. You can then ask things like "What did I highlight about habits?" or "Suggest my
+This lets Claude (claude.ai and the Claude apps) read your library, reading log, highlights,
+words and Ask chats. You can then ask things like "What did I highlight about habits?" or "Suggest my
 next book". It needs a public **https** address that reaches port 8106. With Tailscale Funnel:
 
 ```sh
@@ -149,4 +165,6 @@ Set `TZ` (e.g. `Asia/Kolkata`), so that KOReader's reading dates land on the rig
 docker compose pull && docker compose up -d
 ```
 
-The apps reload themselves when the server changes.
+The apps reload themselves when the server changes. When an update mentions the Kindle,
+download `quire.koplugin.zip` again and replace the folder on the Kindle (your settings
+are kept in KOReader, not in that folder).

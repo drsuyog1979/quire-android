@@ -33,3 +33,9 @@ services:
       # Needs a public https address that reaches port 8106 (see the guide).
       # QUIRE_MCP_BASE_URL: "https://my-pc.tailnet.ts.net:8443"
       # QUIRE_READER_NAME: "Asha"
+
+      # --- "Send to <project>" in Ask: hands a book's chat to its thread in your Claude project.
+      # Needs the connector above. Fire URL and token come from the project's "Quire chats" task (see the guide).
+      # QUIRE_PROJECT_FIRE_URL: "https://api.anthropic.com/v1/claude_code/routines/trig_.../fire"
+      # QUIRE_PROJECT_TOKEN: "sk-ant-oat01-..."
+      # QUIRE_PROJECT_NAME: "Personal Library"

@@ -241,7 +241,8 @@ docker compose pull && docker compose up -d
 The apps reload themselves when the server changes. After some updates, the server converts your
 PDFs again once in the background. When an update mentions the Kindle,
 download `quire.koplugin.zip` again and replace the folder on the Kindle (your settings
-are kept in KOReader, not in that folder). To keep the old version as a fallback, move the old
+are kept in KOReader, not in that folder; if the old folder has a `config.lua`, copy it into the
+new one). To keep the old version as a fallback, move the old
 folder out of `koreader/plugins` first (for example to `koreader/quire.koplugin.old`); to go
 back, swap them again. If you use the Quire button in KUAL, copy the new `kual` folder to
 `extensions/quire` as well.

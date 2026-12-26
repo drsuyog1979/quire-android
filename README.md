@@ -15,6 +15,12 @@ What you get:
   (English);
 - read-aloud with the phone's voices, or a natural server voice you can download for offline
   listening;
+- papers by DOI or PubMed link: the PDF is fetched when it is free to read, otherwise the reference is kept until you add it;
+- new shelves made in the app, and a Journals area for papers with abstracts and highlights beside the list;
+- tags and nested collections for books and papers, on top of the shelves; no file is moved;
+- saving papers from the browser with a Chrome extension or a bookmark, with the PDF if you can open it there (+ › Save papers straight from your browser);
+- Zotero: read the papers of your Zotero library, with highlights and notes synced both ways (+, then *From Zotero*);
+- daily recall: a few of your old highlights as questions, spaced by how well you remember them (needs Claude);
 - a reading log, a commonplace book of every highlight, and Goodreads-style export;
 - optionally, Claude: an **Ask** chat for each book, X-Ray, word meanings and "What next?"
   suggestions (see section 5).
@@ -83,6 +89,12 @@ is optional. Then sign in with your password. Long-press the app icon and choose
    - register or log in with any username and the same password;
    - turn on auto sync, set **sync every N pages** to about 5, and choose **Binary** document
      matching.
+4. **Quire home on the Kindle** (optional, a trial so far): a fast Quire screen inside KOReader
+   with Continue reading, your shelves, Journals, daily recall and the highlights of all your
+   books. It works without Wi-Fi once it has synced. You need
+   [KUAL](https://www.mobileread.com/forums/showthread.php?t=203326) on the Kindle. Copy the
+   `kual` folder from inside `quire.koplugin` to the Kindle's `extensions` folder and rename it
+   to `quire`, so you have `extensions/quire/quire.sh`. In KUAL, tap **Quire**.
 
 ## 5. Optional extras
 
@@ -109,8 +121,19 @@ there, and Quire builds whole chapters ahead so you can listen offline. Without 
   highlights, can search the web, and keeps the conversation on your server. Asking again after
   a restart or on another device carries on from there. `QUIRE_CHAT_MODEL` picks the model
   (default: Sonnet). With an API key, Claude sees the text up to your page rather than the whole book.
+- **Ask your books**: one chat across the whole library ("Which of my books disagree with Kahneman on
+  this?"). Claude searches the full text of every book and your highlights. Each quotation is
+  checked against the book, and its link opens the passage. An answer takes a few minutes. This
+  needs your Claude subscription (option 1 below); with an API key it isn't offered.
+- **Appraisal**: for papers in PDF, a critical appraisal in one tap: whether the conclusion goes
+  beyond the data, effect sizes with confidence intervals, and what weakens the study. Each point
+  links to its passage in the paper.
+- **Key parts of abstracts**: in Journals, the parts of an abstract that decide whether the paper is
+  worth getting are in bold, such as the main result, the design and the harms. The wording is never
+  changed. Papers without a PDF are done ahead, so the bold is there when you open them.
 - **X-Ray**: people, places and ideas so far.
 - **Define**: a word's meaning in its sentence, saved to your Words list.
+- **Daily recall**: Claude writes the questions about your highlights.
 - **What next?**: suggestions from your reading log, based on what you finished, set aside,
   rated and highlighted.
 
@@ -126,6 +149,8 @@ These appear once Claude is set up, in one of two ways:
    QUIRE_AI: "cli"
    CLAUDE_CODE_OAUTH_TOKEN: "sk-ant-oat01-..."
    ```
+   Quire asks Claude one tiny question a day to check the sign-in, and shows a notice in the
+   library if it has expired. `QUIRE_AI_CHECK_HOURS` changes how often (`0` turns it off).
 2. **An Anthropic API key** (pay per use, from console.anthropic.com):
    ```yaml
    QUIRE_AI: "api"
@@ -139,8 +164,9 @@ QUIRE_READER: "Asha, a teacher who reads history and crime novels"
 QUIRE_TASTE: "Alternates fiction and non-fiction; fiction must move fast."
 ```
 
-Where to find them: the ✦ button at the top of the reader opens Ask, X-Ray and Words. When you
-select text, **Define** and **Ask** appear. **What next?** is at the top of the Reading log, the
+Where to find them: the ✦ button at the top of the reader opens Ask, Appraisal (papers
+only), X-Ray and Words. When you select text, **Define** and **Ask** appear. The ✦ button in the
+library opens **Ask your books**. **What next?** is at the top of the Reading log, the
 chart button in the library.
 
 ### Claude connector: ask Claude about your library
@@ -215,4 +241,7 @@ docker compose pull && docker compose up -d
 The apps reload themselves when the server changes. After some updates, the server converts your
 PDFs again once in the background. When an update mentions the Kindle,
 download `quire.koplugin.zip` again and replace the folder on the Kindle (your settings
-are kept in KOReader, not in that folder).
+are kept in KOReader, not in that folder). To keep the old version as a fallback, move the old
+folder out of `koreader/plugins` first (for example to `koreader/quire.koplugin.old`); to go
+back, swap them again. If you use the Quire button in KUAL, copy the new `kual` folder to
+`extensions/quire` as well.

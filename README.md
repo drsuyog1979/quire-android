@@ -269,8 +269,8 @@ docker inspect --format '{{index .RepoDigests 0}}' "$(docker inspect --format '{
 ```
 
 Put what it prints (`ghcr.io/drsuyog1979/quire-server@sha256:…`) after `image:` in
-`docker-compose.yml`. From 27 December 2026 versions also have a name with their date, such as `:2026.12.27-1e1ea4c`
-(`:2026.12.27-1e1ea4c-voice` with the voices), which never changes. Before you go to a newer version, copy
+`docker-compose.yml`. From 27 December 2026 versions also have a name with their date, such as `:2026.12.27-6b1834e`
+(`:2026.12.27-6b1834e-voice` with the voices), which never changes. Before you go to a newer version, copy
 the `quire-data` folder while Quire is stopped, so that you can go back.
 
 To update:

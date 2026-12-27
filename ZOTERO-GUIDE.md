@@ -99,7 +99,7 @@ next, so define it in each command that uses it: `q(){ docker exec -i <CONTAINER
 5. Ask the **PERSON**, all in one message:
    - Is Zotero installed on a computer, and is file syncing in it set to WebDAV? Where does the WebDAV folder lie, on this computer or elsewhere?
    - Is there a second disk for backups, not the one that holds the books?
-   - Which devices are used: Kindle with KOReader, phone, tablet, browser?
+   - Which devices are used: Kindle (is KOReader on it?), phone, tablet, browser?
    - Are any of the papers in a Zotero **group** library? (Group libraries can't use WebDAV, and Quire reads only the personal library.)
 6. Make the record and get the tools:
    ```sh
@@ -186,11 +186,17 @@ can't take in new papers.
    ```sh
    cd "<COMPOSE>" && docker compose config -q && docker compose up -d <SERVICE> && docker inspect -f '{{.Config.Image}} {{.State.Status}}' <CONTAINER>
    ```
-3. The Quire plugin on the Kindle has to match. **PERSON**, with your help: on the Kindle, sync once more (KOReader: **Tools → Quire sync → Sync
-   highlights now**), then exit KOReader and connect it by USB. Download `http://<this computer>:<port>/quire.koplugin.zip` and unzip it. On the Kindle, move the
-   old folder `koreader/plugins/quire.koplugin` to `koreader/quire.koplugin.old`, copy the new one into `koreader/plugins/`, and if the old one has
-   a `config.lua`, copy that into the new one. If KUAL has a Quire button, copy the new `kual` folder's contents to `extensions/quire`. Start KOReader, then
-   **Tools → Quire sync → Test connection**.
+3. **The Kindle** (skip this without one). **PERSON** chooses, with your help:
+   - **Quire Reader**, Quire's own reader, new since 27 December 2026. It is simpler: highlights are saved at once and there are no `.sdr` folders. KOReader stays
+     installed and unchanged beside it, so one can always go back. So far it has been used on one Kindle, a Voyage. Install it with section 4 of the
+     [README](https://github.com/drsuyog1979/quire-android#4-kindle), step by step, starting with a last sync in KOReader. The server's address is `http://<this computer>:<port>`.
+     **PERSON** types the password into `server.txt`; you never see that file.
+   - **KOReader with the Quire plugin**, as before. Sync once more (**Tools → Quire sync → Sync highlights now**), exit KOReader and connect the Kindle by USB. Download
+     `http://<this computer>:<port>/quire.koplugin.zip` and unzip it. On the Kindle, move the old folder `koreader/plugins/quire.koplugin` to `koreader/quire.koplugin.old`, copy the new
+     one into `koreader/plugins/`, and if the old one has a `config.lua`, copy that into the new one. If KUAL has a Quire button, copy the contents of the new `kual` folder to
+     `extensions/quire`. Start KOReader, then **Tools → Quire sync → Test connection**.
+
+   Later versions of either come over Wi-Fi with **Update Quire** on its home.
 
 PDFs may be prepared again in the background after an update. That takes a while and changes no highlight.
 
@@ -245,7 +251,7 @@ This proves the whole idea before anything big moves. Choose a paper whose PDF h
    | A | phone | open the paper in Quire, view *original pages* | a highlight |
    | B | phone | the same paper, *text view* | a highlight with a note |
    | C | iPad or computer | Quire in the browser | a highlight running over two lines, if possible from one column |
-   | D | Kindle | KOReader: **Tools → Quire sync → Text view of PDFs…**, pick the paper, mark, then **Sync highlights now** | a highlight with a note |
+   | D | Kindle | Quire Reader: Wi-Fi on, ☰ → **Refresh the library**, open the paper from the shelf Zotero, mark, close it. Or KOReader: **Tools → Quire sync → Text view of PDFs…**, pick the paper, mark, then **Sync highlights now** | a highlight with a note |
    | E | Zotero on the computer | open the PDF, mark, sync | a highlight |
 
    Leave out a device they don't own.
@@ -293,12 +299,12 @@ What has to survive is short: the Books folder, `highlights.db`, and Zotero with
 ## Every day from now on (for the person)
 
 - **A new paper:** save it to Zotero, drag it into *Quire*. A few minutes after Zotero has synced it is in Quire on the shelf *Zotero*.
-- **Reading:** Kindle: sync before and after. Phone, iPad, computer: Quire in the app or browser.
+- **Reading:** Kindle: have Wi-Fi on when you begin and when you stop, so that it syncs. Phone, iPad, computer: Quire in the app or browser.
 - **Gathering highlights of a paper:** in Zotero, right-click the paper → *Add Note from Annotations*. Of a book: Quire's highlights page, or ask Claude through the Quire connector.
 - **What to back up by hand,** should you ever want to: the Books folder, `highlights.db` in Quire's data folder, and Zotero.
 - **Done with a paper:** take it out of the collection *Quire* or leave it. Its highlights stay in both places. Deleting a highlight in one place deletes it in the other.
 - **Formulas and tables:** the text view is made from the PDF by a program. For numbers that matter, look at the original pages.
-- **Quire's version stays fixed.** To update later: backup, change `image:` to `:latest` (or `:voice`), step 2 once more.
+- **Quire's version stays fixed.** To update later: back up (step 5), change `image:` to `:latest` (or `:voice`), step 2 once more.
 
 ---
 
@@ -357,7 +363,8 @@ First always `q status`, `q waiting`, and `docker logs --tail 80 <CONTAINER> 2>&
 | `NOT IN ZOTERO YET` after `q sync` | Wait a minute and sync again. If it stays: is `may write` True? |
 | `… highlight(s) only in Quire, not in Zotero` | The line names each and says why. *It stands on no words of the PDF*: a mark on a figure or a scan; mark the words beside it instead. *Zotero refused it*: change its note or colour once, so that it is sent again; if it stays, report it as in step 4. They are safe in `highlights.db`. |
 | `LOOK AT IT` in `zotero-check` | The words under the mark differ. Look at it in Zotero: with hyphens, footnote numbers and formulas the mark can still be right. Really on other words: report it as in step 4. |
-| The Kindle doesn't show new highlights | Sync in KOReader (**Tools → Quire sync → Sync highlights now**), with Wi-Fi on; **Test connection**. Then compare the file's identity (part E of the extras). |
+| Quire Reader doesn't start, or doesn't connect | See the end of its part in section 4 of the [README](https://github.com/drsuyog1979/quire-android#4-kindle). KOReader works as before. |
+| The Kindle doesn't show new highlights | In Quire Reader: Wi-Fi on, ☰ → **Refresh the library**, then open the book again. In KOReader: sync (**Tools → Quire sync → Sync highlights now**), with Wi-Fi on; **Test connection**. Then compare the file's identity (part E of the extras). |
 | `BACKUP FAILED: … no .quire-backup file` | The backup disk isn't mounted. Don't create the marker again in an empty folder. |
 | `No space left on device` | `df -h`. Quire's `tts`, `pdf` and `covers` folders can be rebuilt, but ask before clearing anything. |
 
@@ -375,4 +382,4 @@ would undo that. If a patch of your own exists, send it along, and keep it until
 ## What was tested, and what wasn't
 
 The commands of this guide were run against a real Quire container on Linux, with a stand-in for zotero.org and a real WebDAV server: connecting, following a collection, copying highlights from an old copy (54 of 54 stood on the right words of a real paper), taking them back, moving and
-renaming shelves, backup and restore, starting again after a drive came late, cutting and building the import package. **Not** tested: your own Zotero account, a real Kindle, and importing the package into Zotero. That is why steps 5 and 8 begin with one single paper.
+renaming shelves, backup and restore, starting again after a drive came late, cutting and building the import package. **Not** tested: your own Zotero account, a real Kindle, and importing the package into Zotero. That is why step 4, and part D of the extras, begin with one single paper.

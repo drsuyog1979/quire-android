@@ -78,7 +78,44 @@ On first launch, enter your server address. A fallback address, such as the home
 is optional. Then sign in with your password. Long-press the app icon and choose
 **Server settings** to change the address later.
 
-## 4. Kindle (KOReader)
+## 4. Kindle
+
+You need [KOReader](https://github.com/koreader/koreader/wiki/Installation-on-Kindle-devices) (2026.07 or newer; tested with 2026.07) and
+[KUAL](https://www.mobileread.com/forums/showthread.php?t=203326) on the Kindle, which means a jailbroken Kindle.
+
+### Quire Reader
+
+Quire's own reader for the Kindle: your library, Journals, daily recall and all highlights on its home, and simple controls in
+a book. It works without Wi-Fi and syncs when there is some. It runs on parts of KOReader, so **KOReader has to stay installed**,
+but it changes nothing in it. So far it has been used on one model, a Kindle Voyage.
+
+1. If you already use the Quire plugin in KOReader, sync there once more, so that Quire has all your highlights.
+2. Exit KOReader completely, so that you see Amazon's own home screen, and connect the Kindle to a computer by USB.
+3. On the computer, download `http://<server>:8787/quire-reader.zip` and unpack it. It holds two folders, `quire-reader` and
+   `extensions`. Copy both to the top folder of the Kindle, the one that has `documents` and `koreader` in it. `extensions` is there already: let the
+   computer merge the two, don't replace it.
+4. Open `quire-reader/server.txt` on the Kindle with a text editor, fill in the two lines, and save:
+   ```
+   address = http://192.168.1.20:8787
+   password = the password you use in the apps
+   ```
+   If the Quire plugin in KOReader is already set up, you can leave them empty: the address and password are taken from there.
+5. Eject the Kindle and unplug it. Turn Wi-Fi on, open KUAL and tap **Quire Reader**. If the library doesn't come by itself, tap
+   **Get my library**.
+6. Check: open a book (it is fetched the first time), mark a sentence, and see it in the app on your phone.
+
+**To update it later,** update the server, then tap **Update Quire** in the ☰ menu on its home. No cable is needed.
+
+**Good to know:** four or more marked words become a highlight as soon as you lift the finger; fewer show a menu. Tap a highlight to change
+its ends, its colour or its note. Hold a picture to enlarge it. The first time you look up a word, it offers to fetch an English dictionary from your server.
+Papers and PDFs open as text; for the original pages of a PDF, use KOReader.
+
+**If it doesn't start,** make sure KOReader isn't open, then look into `quire-reader/log.txt` on the Kindle. **"The password isn't
+right"** or no connection: correct `server.txt` and start it again. **To remove it,** delete `quire-reader` and `extensions/quire-reader`.
+
+### Or the plugin in KOReader
+
+If you would rather read in KOReader itself:
 
 1. Download `http://<server>:8787/quire.koplugin.zip`, unzip it, and copy the
    `quire.koplugin` folder to `koreader/plugins/` on the Kindle. Restart KOReader.
@@ -300,7 +337,8 @@ docker compose pull && docker compose up -d
 
 The apps reload themselves when the server changes. After some updates, the server converts your
 PDFs again once in the background. When an update mentions the Kindle,
-download `quire.koplugin.zip` again and replace the folder on the Kindle (your settings
+tap **Update Quire** in Quire Reader. The plugin in KOReader has the same button on Quire's home; a plugin from before
+27 December 2026 doesn't, so there download `quire.koplugin.zip` again and replace the folder on the Kindle (your settings
 are kept in KOReader, not in that folder; if the old folder has a `config.lua`, copy it into the
 new one). To keep the old version as a fallback, move the old
 folder out of `koreader/plugins` first (for example to `koreader/quire.koplugin.old`); to go

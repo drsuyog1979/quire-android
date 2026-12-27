@@ -42,6 +42,12 @@ trap 'rm -f "$new.part"' EXIT
 docker exec "$CONTAINER" python3 /data/quire-tool.py backup > "$new.part" || die "Quire's data couldn't be read"
 docker exec -i "$CONTAINER" python3 /data/quire-tool.py verify-backup < "$new.part" || die "the archive isn't good"
 mv "$new.part" "$new"
+# The highlights once more as a file that opens without Quire, the newest for each day
+mkdir -p "$BACKUP_TO/highlights"
+if docker exec "$CONTAINER" test -f /data/highlights.db; then
+  docker exec "$CONTAINER" cat /data/highlights.db > "$BACKUP_TO/highlights/.part" && mv "$BACKUP_TO/highlights/.part" "$BACKUP_TO/highlights/highlights-$(date +%Y%m%d).db" \
+    || die "highlights.db couldn't be copied"
+fi
 # Without --delete: a book deleted by mistake stays in the backup.
 rsync -a "$BOOKS/" "$BACKUP_TO/books/" || die "the books couldn't be copied"
 [ -z "$ZOTERO_FILES" ] || rsync -a "$ZOTERO_FILES/" "$BACKUP_TO/zotero-files/" || die "the Zotero files couldn't be copied"

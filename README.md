@@ -190,11 +190,30 @@ chart button in the library.
    Quire by themselves**. What you put in it appears on the shelf *Zotero* a few minutes after Zotero
    has synced. Papers in collections inside it don't come along.
 
-**Moving all your papers to Zotero, or leaving another reader such as BookOrbit?** [ZOTERO-GUIDE.md](ZOTERO-GUIDE.md) is a complete
-step-by-step guide that your own Claude can carry out with you, with backups, old highlights, shelves and merged journal issues.
+**One home for everything: Zotero for papers, Quire for books.** [ZOTERO-GUIDE.md](ZOTERO-GUIDE.md) sets this up in six steps that your
+own Claude can carry out with you. [ZOTERO-EXTRAS.md](ZOTERO-EXTRAS.md) has the optional rest: old highlights, shelves, merged journal issues, leaving BookOrbit.
 
 Highlights and notes sync both ways, whether you made them in the app, in the text view or on the
 Kindle: on the Zotero PDF they stand on the same words. A highlight you delete in one place is deleted in the other.
+
+**Where the original is.** For a paper from Zotero, it is Zotero: if a highlight can't go there, *Connection* names it and says
+why. That holds only for papers that came from Zotero, so add papers to Zotero, not to Quire. For books it is Quire, and
+all their highlights and notes are in one small file, see below.
+
+### Your highlights in one file
+
+`quire-data/highlights.db` is a plain SQLite file with every highlight and note, their books, and for each whether Zotero has it
+too (`kept_in`). It is always up to date a few seconds after a change, and you can copy it at any time while Quire runs. It opens without Quire, for example in
+[DB Browser for SQLite](https://sqlitebrowser.org) (the view *reading*). Copy this file and your Books folder to another disk from
+time to time, and nothing you have marked is lost. `quire.db` beside it is Quire's working file, with reading places, chats and what syncing needs.
+
+To bring highlights back, for example into a new Quire, first look what it would do, then write. Nothing Quire has is changed, and
+what you deleted stays deleted. Highlights that Zotero keeps come back from Zotero.
+
+```sh
+docker exec -i quire sh -c 'curl -s -H "Authorization: Bearer $QUIRE_PASSWORD" --data-binary @- http://127.0.0.1:8787/api/highlights/restore' < highlights.db
+docker exec -i quire sh -c 'curl -s -H "Authorization: Bearer $QUIRE_PASSWORD" --data-binary @- "http://127.0.0.1:8787/api/highlights/restore?write=true"' < highlights.db
+```
 
 ### Claude connector: ask Claude about your library
 

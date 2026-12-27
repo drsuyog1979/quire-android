@@ -123,7 +123,7 @@ One PDF that holds many articles becomes one Zotero entry per article. The merge
 
 ## Part E. Which highlight jobs are still needed?
 
-Setups with BookOrbit often have a small job of their own that brings phone and iPad highlights to the Kindle. The Quire plugin does that itself, **if the book on the Kindle is the same file as in Quire**. Prove it, don't assume it:
+Setups with BookOrbit often have a small job of their own that brings phone and iPad highlights to the Kindle. **With Quire Reader none is needed**: it gets books and highlights from Quire itself; only do points 3 to 5. The Quire plugin in KOReader does it too, **if the book on the Kindle is the same file as in Quire**. Prove it, don't assume it:
 
 1. On the Kindle: is the plugin's *Auto sync* on (**Tools → Quire sync**)?
 2. The file's identity: KOReader keeps, beside each opened book, a folder `<name>.sdr` with a file `metadata.….lua`, which has the line `["partial_md5_checksum"] = "…"`. These 32 characters have to equal the id in `q books`. With the Kindle connected by USB:

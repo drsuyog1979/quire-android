@@ -190,6 +190,9 @@ chart button in the library.
    Quire by themselves**. What you put in it appears on the shelf *Zotero* a few minutes after Zotero
    has synced. Papers in collections inside it don't come along.
 
+**Moving all your papers to Zotero, or leaving another reader such as BookOrbit?** [ZOTERO-GUIDE.md](ZOTERO-GUIDE.md) is a complete
+step-by-step guide that your own Claude can carry out with you, with backups, old highlights, shelves and merged journal issues.
+
 Highlights and notes sync both ways, whether you made them in the app, in the text view or on the
 Kindle: on the Zotero PDF they stand on the same words. A highlight you delete in one place is deleted in the other.
 

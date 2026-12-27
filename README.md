@@ -19,7 +19,7 @@ What you get:
 - new shelves made in the app, and a Journals area for papers with abstracts and highlights beside the list;
 - tags and nested collections for books and papers, on top of the shelves; no file is moved;
 - saving papers from the browser with a Chrome extension or a bookmark, with the PDF if you can open it there (+ › Save papers straight from your browser);
-- Zotero: read the papers of your Zotero library, with highlights and notes synced both ways (+, then *From Zotero*);
+- Zotero: read the papers of your Zotero library, with highlights and notes synced both ways (+, then *From Zotero*; see section 5);
 - daily recall: a few of your old highlights as questions, spaced by how well you remember them (needs Claude);
 - a reading log, a commonplace book of every highlight, and Goodreads-style export;
 - optionally, Claude: an **Ask** chat for each book, X-Ray, word meanings and "What next?"
@@ -27,7 +27,7 @@ What you get:
 
 You need:
 - a computer that stays on: a Linux PC, a Mac, a NAS or a Raspberry Pi 4/5 with Docker;
-- a folder of EPUBs and PDFs. Subfolders become shelves. If KOReader keeps its `.sdr` folders next to
+- a folder of EPUBs and PDFs. Subfolders become shelves; a shelf can be renamed in the app (open it, then **…** › **Rename this shelf**). If KOReader keeps its `.sdr` folders next to
   the books (Syncthing works well for this), Quire also reads their highlights and finished
   dates.
 
@@ -157,6 +157,14 @@ These appear once Claude is set up, in one of two ways:
    ANTHROPIC_API_KEY: "sk-ant-api03-..."
    ```
 
+Claude also works without being asked in two places: it reads the abstracts of papers in Journals, and
+it writes the questions for daily recall about your highlights. With an API key you pay for that. To
+turn off one or both:
+```yaml
+QUIRE_AI_OFF: "journals, recall"
+```
+What it has already written stays. Everything you ask for yourself, such as Ask or Appraisal, still works.
+
 To make the answers fit you, also add `QUIRE_READER` (who you are) and `QUIRE_TASTE`
 (what you like):
 ```yaml
@@ -168,6 +176,21 @@ Where to find them: the ✦ button at the top of the reader opens Ask, Appraisal
 only), X-Ray and Words. When you select text, **Define** and **Ask** appear. The ✦ button in the
 library opens **Ask your books**. **What next?** is at the top of the Reading log, the
 chart button in the library.
+
+### Zotero
+
+1. In the library press **+**, then **From Zotero**. Create the key with the link there (the right
+   boxes are ticked) and enter it in Quire. Never put it in a chat.
+2. If Zotero keeps your files on your own WebDAV storage, press **Connection** and enter the address,
+   username and password as they are in Zotero's settings, under Sync. Quire only reads there. If the
+   storage is on the same computer as Quire, use the computer's address, not `localhost`, which means
+   the container itself.
+3. Choose a collection in the list, for example one you call *Quire*, and tick **Bring its papers into
+   Quire by themselves**. What you put in it appears on the shelf *Zotero* a few minutes after Zotero
+   has synced. Papers in collections inside it don't come along.
+
+Highlights and notes sync both ways, whether you made them in the app, in the text view or on the
+Kindle: on the Zotero PDF they stand on the same words. A highlight you delete in one place is deleted in the other.
 
 ### Claude connector: ask Claude about your library
 
@@ -232,7 +255,21 @@ Each send uses some of your Claude plan. API triggers are a research preview and
 
 Set `TZ` (e.g. `Asia/Kolkata`), so that KOReader's reading dates land on the right day.
 
-## Updating
+## Updating, or staying on one version
+
+`:latest` and `:voice` change with every update, but only when you pull. To stay on the version you
+have now, even if someone pulls, find its fixed name:
+
+```sh
+docker inspect --format '{{index .RepoDigests 0}}' "$(docker inspect --format '{{.Image}}' quire)"
+```
+
+Put what it prints (`ghcr.io/drsuyog1979/quire-server@sha256:…`) after `image:` in
+`docker-compose.yml`. From 27 December 2026 versions also have a name with their date, such as `:2026.12.27-2f08373`
+(`:2026.12.27-2f08373-voice` with the voices), which never changes. Before you go to a newer version, copy
+the `quire-data` folder while Quire is stopped, so that you can go back.
+
+To update:
 
 ```sh
 docker compose pull && docker compose up -d

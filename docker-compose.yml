@@ -27,6 +27,8 @@ services:
       # Or an Anthropic API key (pay per use):
       # QUIRE_AI: "api"
       # ANTHROPIC_API_KEY: "sk-ant-api03-..."
+      # Claude also reads abstracts in Journals and writes recall questions unasked. To turn that off:
+      # QUIRE_AI_OFF: "journals, recall"
       # Tell Claude who you are, for answers and recommendations that fit you:
       # QUIRE_READER: "Asha, a teacher who reads history and crime novels"
       # QUIRE_TASTE: "Alternates fiction and non-fiction; fiction must move fast."

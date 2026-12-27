@@ -184,7 +184,8 @@ chart button in the library.
 2. If Zotero keeps your files on your own WebDAV storage, press **Connection** and enter the address,
    username and password as they are in Zotero's settings, under Sync. Quire only reads there. If the
    storage is on the same computer as Quire, use the computer's address, not `localhost`, which means
-   the container itself.
+   the container itself. The address has to start with `https://`; only on the same computer, in your
+   home network or over Tailscale does Quire accept `http://`.
 3. Choose a collection in the list, for example one you call *Quire*, and tick **Bring its papers into
    Quire by themselves**. What you put in it appears on the shelf *Zotero* a few minutes after Zotero
    has synced. Papers in collections inside it don't come along.
@@ -265,8 +266,8 @@ docker inspect --format '{{index .RepoDigests 0}}' "$(docker inspect --format '{
 ```
 
 Put what it prints (`ghcr.io/drsuyog1979/quire-server@sha256:…`) after `image:` in
-`docker-compose.yml`. From 27 December 2026 versions also have a name with their date, such as `:2026.12.27-2f08373`
-(`:2026.12.27-2f08373-voice` with the voices), which never changes. Before you go to a newer version, copy
+`docker-compose.yml`. From 27 December 2026 versions also have a name with their date, such as `:2026.12.27-1e1ea4c`
+(`:2026.12.27-1e1ea4c-voice` with the voices), which never changes. Before you go to a newer version, copy
 the `quire-data` folder while Quire is stopped, so that you can go back.
 
 To update:

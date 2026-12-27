@@ -4,7 +4,7 @@
     docker exec -i quire python3 /data/quire-tool.py COMMAND
 
 It signs in with the container's own QUIRE_PASSWORD and never prints a password or key.
-Only the commands marked * change anything, and copy and uncopy only with --write.
+Only the commands marked * change anything, and copy, uncopy and restore only with --write.
 
   status                    version, shelves, Zotero, Claude; ends with OK or PROBLEM lines
   books [SHELF]             every book: id, kind, shelf, highlights, title
@@ -22,6 +22,7 @@ Only the commands marked * change anything, and copy and uncopy only with --writ
 * copy FROM TO [--write]    copy highlights from an old copy of a paper (a book id, or a .json file in /data/guide)
                             to the PDF from Zotero; without --write it only shows what it would do
 * uncopy TO [--write]       take back what copy wrote on that paper, here and in Zotero
+* restore [--write]         bring back highlights from a highlights.db on the standard input; without --write it only counts
   strays                    highlights of books whose file Quire doesn't have
   fonts BOOK PAGE           fonts of a PDF page and the signs read from each (for wrong signs)
   backup                    everything worth keeping of /data, as a .tar.gz on the standard output
@@ -107,7 +108,7 @@ def status():
     try:
         from quire import zotdav
         with open(os.path.join(os.path.dirname(zotdav.__file__), "app.py")) as f:
-            new = hasattr(zotdav, "_HomeOnly") and "EXDEV" in f.read()     # WebDAV; adding files between two mounts
+            new = hasattr(zotdav, "_HomeOnly") and "highlights.db" in f.read()     # WebDAV, and the file with all highlights
     except (ImportError, OSError):
         new = False
     print("Quire answers:", api("/api/health")["ok"])
@@ -136,6 +137,19 @@ def status():
             bad.append("Zotero: " + z["problem"])
         if z["connected"] and not z["write"]:
             bad.append("The Zotero key may only read. Highlights from Quire will not reach Zotero.")
+        for h in z["unsent"]["stuck"]:
+            bad.append(f"highlight only in Quire, not in Zotero: “{one(h['text'], 60)}” in {one(h['title'], 50)}. {h['why']}")
+        if z["unsent"]["waiting"]:
+            print(f"  highlights that go to Zotero with the next sync: {z['unsent']['waiting']}")
+        try:
+            con = sqlite3.connect(f"file:{DATA}/highlights.db?mode=ro", uri=True)
+            in_file, now = con.execute("SELECT COUNT(*) FROM highlights").fetchone()[0], len(marks())
+            con.close()
+            print(f"highlights.db: {in_file} highlights")
+            if in_file != now:
+                bad.append(f"highlights.db has {in_file} highlights, Quire {now}. Wait 20 seconds and look again; if it stays so, look at: docker logs")
+        except sqlite3.Error as e:
+            bad.append(f"highlights.db can't be read: {e}")
         for r in db().execute("SELECT problem, COUNT(*) n FROM zotero_links WHERE book_id IS NULL AND problem IS NOT NULL GROUP BY problem"):
             bad.append(f"{r['n']} Zotero paper(s) without a file: {r['problem']} (which ones: waiting)")
     for x in bad:
@@ -409,6 +423,18 @@ class Text:
         return how, p(w0), p(w1), w0.page
 
 
+def restore(write=False):
+    data = sys.stdin.buffer.read()
+    req = urllib.request.Request(URL + "/api/highlights/restore" + ("?write=true" if write else ""), data=data, headers={"Authorization": "Bearer " + SECRET})
+    try:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=300) as r:
+            got = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        raise Stop("This isn't a highlights.db." if e.code == 400 else f"Quire says no ({e.code}).")
+    print(f"{'brought back' if write else 'would bring back'}: {got['restored']}; Quire has already: {got['there']}; deleted in Quire on purpose: {got['deleted_here']}; "
+          f"kept by Zotero, which brings them: {got['in_zotero']}")
+
+
 def ms(v):
     if isinstance(v, (int, float)):
         return int(v if v > 1e11 else v * 1000)
@@ -557,7 +583,7 @@ def verify_backup():
 COMMANDS = {"status": (status, 0, 0), "books": (list_books, 0, 1), "marks": (list_marks, 1, 1), "snapshot": (snapshot, 1, 1), "compare": (compare, 1, 1),
             "collections": (collections_, 0, 0), "follow": (follow, 2, 2), "sync": (sync, 0, 0), "zotero-check": (zotero_check, 1, 1),
             "shelf-create": (shelf_create, 1, 1), "shelf-rename": (shelf_rename, 2, 2), "move": (move, 2, 999), "copy": (copy, 2, 2),
-            "uncopy": (uncopy, 1, 1), "strays": (strays, 0, 0), "waiting": (waiting, 0, 0), "fonts": (fonts, 2, 2), "backup": (backup, 0, 0), "verify-backup": (verify_backup, 0, 0)}
+            "uncopy": (uncopy, 1, 1), "restore": (restore, 0, 0), "strays": (strays, 0, 0), "waiting": (waiting, 0, 0), "fonts": (fonts, 2, 2), "backup": (backup, 0, 0), "verify-backup": (verify_backup, 0, 0)}
 
 
 def main(args):
@@ -567,7 +593,7 @@ def main(args):
     fn, least, most = COMMANDS[args[0]]
     rest = args[1:]
     more = {}
-    if args[0] in ("copy", "uncopy") and "--write" in rest:
+    if args[0] in ("copy", "uncopy", "restore") and "--write" in rest:
         rest.remove("--write")
         more["write"] = True
     if not least <= len(rest) <= most or any(r.startswith("--") for r in rest):

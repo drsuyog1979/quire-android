@@ -1,22 +1,29 @@
-# Zotero for papers, Quire for reading: the complete move, step by step
+# Zotero for papers, Quire for books
 
-This guide is written for **a Claude (Sonnet or better) that can run commands on the computer where Quire runs**, together with the
-person who owns it. It takes a working Quire to this end state:
+**One rule: everything has one home.**
 
-- **Books** lie in the Books folder; Quire reads them; their highlights stay in Quire.
-- **Papers** lie in Zotero, whose files are on the person's own WebDAV storage (or Zotero's). Papers put into the Zotero collection
-  **Quire** appear in Quire by themselves. Highlights and notes go both ways and stand on the same words of the PDF in Zotero.
-- **Textbooks** lie on a shelf of their own in Quire; their highlights stay in Quire.
-- **BookOrbit** (or another reader used until now) is stopped, with its data kept.
-- There is a nightly backup, and Quire comes back by itself after a power cut.
+| | Where the original is | What to back up |
+|---|---|---|
+| **Papers**, their highlights and notes | **Zotero**. What you mark in Quire is sent there through Zotero's own interface. | your Zotero data, and its WebDAV files |
+| **Books**, their highlights and notes | **Quire**: the Books folder, and one small file, `highlights.db` | these two |
+| Kindle, phone, tablet, browser | nowhere: they are only windows onto the two above | nothing |
 
-**For the person:** open Claude Code on that computer and say:
+`highlights.db` is a plain SQLite file with every highlight and note and the book each belongs to. Quire keeps it up to date by itself. It can be copied at any time and opened
+without Quire. KOReader's `.sdr` folders on the Kindle are its own scratch notes: nothing depends on them once the Kindle has synced.
+
+Two things to know:
+- A paper has its home in Zotero only if it **came from Zotero**. So save papers to Zotero, not to Quire's **+**.
+- A highlight made offline, or on the Kindle, reaches Zotero when that device has synced with Quire. If Zotero can't take one, Quire says so under **Zotero › Connection**, and it stays safe in `highlights.db`.
+
+This guide has six steps, 0 to 5, and that is all most people need. Moving old highlights, tidying shelves, splitting merged journal issues and leaving BookOrbit are
+separate parts in [ZOTERO-EXTRAS.md](ZOTERO-EXTRAS.md), each only if wanted, in any week.
+
+**For the person:** open Claude Code on the computer where Quire runs and say:
 
 > Read https://raw.githubusercontent.com/drsuyog1979/quire-android/main/ZOTERO-GUIDE.md completely, then carry it out with me, one step
 > at a time. Follow its rules for Claude. Start with step 0.
 
-It is best spread over several days: steps 0 to 5 first, steps 6 to 10 later, then a week of normal reading before step 11. You can stop
-after any step; everything works in between.
+You can stop after any step; everything works in between.
 
 ---
 
@@ -93,7 +100,6 @@ next, so define it in each command that uses it: `q(){ docker exec -i <CONTAINER
    - Is Zotero installed on a computer, and is file syncing in it set to WebDAV? Where does the WebDAV folder lie, on this computer or elsewhere?
    - Is there a second disk for backups, not the one that holds the books?
    - Which devices are used: Kindle with KOReader, phone, tablet, browser?
-   - Which shelf holds non-academic books, and which shelf should hold textbooks?
    - Are any of the papers in a Zotero **group** library? (Group libraries can't use WebDAV, and Quire reads only the personal library.)
 6. Make the record and get the tools:
    ```sh
@@ -145,7 +151,7 @@ Nothing else starts before this.
    q(){ docker exec -i <CONTAINER> python3 /data/quire-tool.py "$@"; }; q snapshot start; q strays
    ```
    `strays` lists highlights whose book file is missing. Note them; they are not lost, and they aren't this guide's doing.
-6. If BookOrbit is there: back up its data as well. Find its folders with the `Mounts` command of step 0, tell the person you want to stop
+6. If BookOrbit or another reader is there: back up its data as well. Find its folders with the `Mounts` command of step 0, tell the person you want to stop
    it for a minute, and with their yes: `docker stop <BOOKORBIT>`, `rsync -a "<its data folder>/" "<BACKUP>/bookorbit/"`,
    `docker start <BOOKORBIT>`. If its data is in a database container of its own, stop and copy that one too.
 
@@ -196,23 +202,7 @@ PDFs may be prepared again in the background after an update. That takes a while
 
 ---
 
-## Step 3. Claude's own work inside Quire (money)
-
-`status` shows how Claude is set up in Quire. If it says `on, by api`, every use is paid per use. Two things run without being asked: reading the
-abstracts in *Journals*, and writing daily recall questions. **PERSON** decides: keep both, or turn off either. To turn both off, add under `environment:`
-
-```yaml
-      QUIRE_AI_OFF: "journals, recall"
-```
-
-(`"journals"` or `"recall"` alone turns off one), then `docker compose config -q && docker compose up -d <SERVICE>`. Ask, Appraisal and Define still work when the person uses them.
-
-**Gate 3**
-- [ ] The person has decided, and `status` shows `turned off by QUIRE_AI_OFF:` as decided.
-
----
-
-## Step 4. Connect Zotero
+## Step 3. Connect Zotero
 
 1. **PERSON, in Zotero on a computer:** Edit → Settings → Sync (on a Mac: Zotero → Settings → Sync).
    - They are signed in, and *Sync automatically* is on.
@@ -227,13 +217,13 @@ abstracts in *Journals*, and writing daily recall questions. **PERSON** decides:
    - If they use Zotero's own storage instead of WebDAV, leave this out.
 4. You: `q status`.
 
-**Gate 4**
+**Gate 3**
 - [ ] `Zotero: connected; may write: True`, and the right address after `WebDAV storage:`.
 - [ ] No `PROBLEM:` line about Zotero.
 
 ---
 
-## Step 5. One paper, all the way round
+## Step 4. One paper, all the way round
 
 This proves the whole idea before anything big moves. Choose a paper whose PDF has selectable text, two columns if possible, and that isn't important.
 
@@ -263,121 +253,17 @@ This proves the whole idea before anything big moves. Choose a paper whose PDF h
 5. **PERSON looks** too: sync Zotero, open the PDF, and see A to D on the right words. E shows in Quire and, after a sync, on the Kindle.
 6. **Delete test:** the person deletes A in Quire and E in Zotero, and syncs Zotero. You: `q sync; q marks <PAPER>`. Both are gone in both places. (A highlight that has tags in Zotero is kept there on purpose.)
 
-**Gate 5**
+**Gate 4**
 - [ ] `zotero-check` ended with `0 to look at` before the delete test, and the person saw the marks in Zotero with their own eyes.
 - [ ] Marks from every device they use were among them, and the deleted ones are gone on both sides.
 
-If a mark is on the wrong words, stop here. Write down the paper's DOI, the sentence, the device and the line from `zotero-check`, and send these four to whoever gave you this guide. Don't go on to step 6.
+If a mark is on the wrong words, stop here. Write down the paper's DOI, the sentence, the device and the line from `zotero-check`, and send these four to whoever gave you this guide. Don't go on to part B.
 
 ---
 
-## Step 6. Old article highlights onto the PDFs in Zotero
+## Step 5. Backup and restart by themselves
 
-For papers read until now as EPUB or PDF copies in Quire, or in BookOrbit. The old copies stay as they are; only copies of the highlights are made.
-
-1. **PERSON:** put the papers whose highlights matter into the collection *Quire* and sync. You: `q sync; q waiting`. Many papers come a few at a time, so repeat until `waiting` says 0 or only names papers without a PDF.
-2. You: `q books` lists all books with ids, shelves and numbers of highlights. Make a table: old copy with highlights → paper on the shelf *Zotero*. Match by title, then compare authors. Show the table to the **PERSON** and let them confirm it. Leave out what has no sure partner.
-3. Back up (`backup.sh`), then `q snapshot before-copy`.
-4. For each pair, first look, then write:
-   ```sh
-   q copy <OLD> <PAPER>                # writes nothing: shows what it would do
-   q copy <OLD> <PAPER> --write
-   ```
-   Every line it prints is an exception. `whole` (not listed one by one) and `by its ends` are placed. `not found`, `stands in the paper N times` and `too short to be sure` are **not** placed: collect them in
-   `~/quire-guide/left-over.md` with paper and sentence, for the person to mark by hand. Usually these are formulas and tables. If more than a fifth of one paper isn't found, it is probably another version of the paper: ask before writing.
-   Running it twice does no harm: what was copied stays `copied before`.
-5. Highlights that exist **only in BookOrbit**: read them from a copy of its database, never from the live one, or from its export. Write for each paper a file `<DATA>/guide/<name>.json`:
-   ```json
-   [{"text": "the exact highlighted words", "note": "or leave out", "color": "yellow", "created_at": "2026-05-01T10:00:00Z"}]
-   ```
-   then `q copy <name>.json <PAPER>` as above. Compare the number in the file with the number in BookOrbit first.
-6. `q sync`, then `q zotero-check <PAPER>` for **every** paper copied to.
-7. To take the copies of one paper back, here and in Zotero: `q uncopy <PAPER>` shows them, `q uncopy <PAPER> --write` deletes only what `copy` made. They can't be copied again afterwards, so do this only if it really went wrong.
-
-**Gate 6**
-- [ ] `zotero-check` says `0 to look at` for each paper, or the person has looked at the ones named and is content.
-- [ ] The person compared three papers in Zotero with the old copies.
-- [ ] `compare before-copy` ends with `nothing lost`. `left-over.md` was shown to the person.
-
----
-
-## Step 7. Shelves
-
-A shelf is a folder in Books. Highlights belong to the file's content, not to its place, so they stay when a book moves. Close books on the Kindle before, and sync it.
-
-1. `q snapshot before-shelves`.
-2. **Textbooks that are only in Zotero** and should be read as books: the person exports or saves the PDF from Zotero into the Books folder's textbook shelf, or adds it in Quire with **+**. They shouldn't be in the collection *Quire* as well: a book linked to Zotero sends its highlights there.
-3. `q books` → write a list "book → shelf" for textbooks and chapters. **PERSON confirms the list line by line.** Then:
-   ```sh
-   q shelf-create "<TEXTBOOK SHELF>"                    # only if it isn't there
-   q move "<TEXTBOOK SHELF>" <BOOK> <BOOK> <BOOK>
-   ```
-4. Rename the shelf of non-academic books, for example General to Books. If the new name exists already, move the books there instead:
-   ```sh
-   q shelf-rename "General" "Books"
-   ```
-   *Zotero*, *Journals* and *Unsorted* keep their names; Quire looks for them.
-5. If the Books folder is synced to the Kindle (Syncthing), let it finish, then open one moved book there. If books were copied to the Kindle by hand, they stay as they are and still sync.
-
-**Gate 7**
-- [ ] `q compare before-shelves` shows only the moves that were wanted, and `nothing lost`.
-- [ ] The person opened one moved book on each device and its highlights are there. No `PROBLEM:` in `q status`.
-
----
-
-## Step 8. Merged journal issues (only if there are any)
-
-One PDF that holds many articles becomes one Zotero entry per article. The merged files are only read.
-
-1. **Which ones?** The person lists the merged files. **A merged file with annotations in Zotero stays**, unless the person decides otherwise. Files that can't be cut reliably stay as *Full issue*. Later finds go into a Zotero collection **To split**.
-2. `mkdir -p "<DATA>/split"`, copy the merged PDFs there (copies, with simple file names), and:
-   ```sh
-   docker cp ~/quire-guide/tools/split-tool.py <CONTAINER>:/data/split-tool.py
-   s(){ docker exec -i <CONTAINER> python3 /data/split-tool.py "$@"; }; s; s pages issue1.pdf 1 10
-   ```
-   If "permission denied" comes, the folder belongs to the container's user: `docker exec <CONTAINER> mkdir -p /data/split` and `docker cp issue1.pdf <CONTAINER>:/data/split/`.
-3. Write `<DATA>/split/articles.json` as the tool's help describes (`s` without anything prints it). `first` and `last` count the PDF's pages, not the printed ones. Take title, authors and DOI **from the page itself**, not from memory.
-   Where one article ends and the next begins on the same page, that page belongs to both. If an earlier trial already made such a list, turn it into this form and let the check test it.
-4. `s check articles.json`. It tests the page ranges, looks for each title on its first page, and asks Crossref whose DOI it is. Correct what is wrong. What can't be known (no DOI, no author) stays empty. Never invent one.
-   Pages in no article should be covers, advertisements or contents: look at them with `s pages`.
-5. **Test import with one article:**
-   ```sh
-   s build articles.json test1 --only 1
-   docker cp <CONTAINER>:/data/split/test1 ~/quire-guide/test1
-   ```
-   **PERSON:** copy the folder `test1` to the computer with Zotero, keeping `import.ris` and the PDF together. In Zotero: File → Import → *A file* → `import.ris`; tick *Place imported collections and items into new collection*;
-   if it asks about files, choose *Copy files to the Zotero storage folder*. The new entry must have a PDF under it that opens and isn't marked as a link (a small chain on the icon). Sync, and drag it into *Quire*: `q sync; q waiting`
-   must bring it in. If the entry comes without its PDF: delete this one test entry, and instead import the RIS and drag each PDF onto its entry; with many articles, ask for help first.
-6. **All:** `s build articles.json all`, copy, import the same way into a new collection. Count: as many entries as the list has, each with a PDF. The person looks at ten at random: does title match PDF?
-7. If a merged file was read in Quire and has highlights there: for each of its articles in Quire, `q copy <MERGED> <ARTICLE>`, look, then `--write`. "Not found" is normal here: those lie in the other articles.
-8. **PERSON:** wait until Zotero has synced all files and `backup.sh` ran once more. Then move the merged originals to Zotero's trash. Zotero empties items from its trash by itself after 30 days, unless that is turned off in its settings; until then they can be restored.
-
-**Gate 8**
-- [ ] The number of new entries equals the list; ten checked by eye; the articles arrive in Quire.
-- [ ] No merged original with annotations was trashed without the person's word. A backup with the originals exists.
-
----
-
-## Step 9. Which highlight jobs are still needed?
-
-Setups with BookOrbit often have a small job of their own that brings phone and iPad highlights to the Kindle. The Quire plugin does that itself, **if the book on the Kindle is the same file as in Quire**. Prove it, don't assume it:
-
-1. On the Kindle: is the plugin's *Auto sync* on (**Tools → Quire sync**)?
-2. The file's identity: KOReader keeps, beside each opened book, a folder `<name>.sdr` with a file `metadata.….lua`, which has the line `["partial_md5_checksum"] = "…"`. These 32 characters have to equal the id in `q books`. With the Kindle connected by USB:
-   ```sh
-   grep -rho 'partial_md5_checksum"\] = "[0-9a-f]*' "<KINDLE>" --include='metadata*.lua' | sort -u
-   ```
-   Books without a match are other files with the same text. On the Kindle, open Quire's copy instead (from Quire's home, or copy the file over), or keep the job for them.
-3. **PERSON says yes** to pausing the job for a day: comment out its line in the crontab, or `systemctl --user stop <timer>`. Note how to start it again.
-4. The person makes one highlight on the phone in a book and one in a paper, then syncs the Kindle. Both show up. Then one the other way round.
-5. Works for all books they read: the job stays off, its script is kept. Doesn't: start it again, note for which books, and make sure it runs on **its own schedule** and doesn't need BookOrbit.
-
-**Gate 9**
-- [ ] Highlights go phone → Kindle and Kindle → phone with what is left running. `PROGRESS.md` says which jobs are on, which off, and why.
-
----
-
-## Step 10. Backup and restart by themselves
+What has to survive is short: the Books folder, `highlights.db`, and Zotero with its files. The script saves these, and Quire's working data as well.
 
 1. **Backup each night** (choose a time when the computer is on). The person says yes to the new line:
    ```sh
@@ -394,45 +280,13 @@ Setups with BookOrbit often have a small job of their own that brings phone and 
      ~/quire-guide/tools/keep-up.sh "<BOOKS>/.drive-is-here" <CONTAINER>; echo "exit $?"        # says nothing, exit 0
      ( crontab -l; echo '*/5 * * * * $HOME/quire-guide/tools/keep-up.sh "<BOOKS>/.drive-is-here" <CONTAINER> >> $HOME/quire-guide/keep-up.log 2>&1' ) | crontab -
      ```
-     Other containers that need the drive, such as WebDAV, go after `<CONTAINER>`, separated by spaces. **Not BookOrbit**, or it would be started again after step 11.
+     Other containers that need the drive, such as WebDAV, go after `<CONTAINER>`, separated by spaces. **Not BookOrbit**, or it would be started again after part F of the extras.
      Anyone who stops Quire on purpose for longer than five minutes takes this line out first.
 4. **Test it**, if the person agrees and nobody is reading: restart the computer, wait ten minutes, `q status`.
 
-**Gate 10**
+**Gate 5**
 - [ ] A backup made by the schedule is there, and `check` says so.
 - [ ] After a restart (or, if they didn't want one, `docker stop <CONTAINER>` and five minutes' wait) Quire is up and shows the books.
-
----
-
-## Step 11. One week of normal reading, then stop BookOrbit
-
-BookOrbit stays installed for the week, but isn't used. Every day, or whenever the person comes by:
-
-```sh
-q status; q compare start; ~/quire-guide/tools/backup.sh ~/quire-guide/backup.env check
-```
-
-`compare start` says "GONE" for highlights the person deleted themselves. Ask about each of these; anything they didn't delete is a reason to stop. For each paper read that week also `q zotero-check <PAPER>`.
-
-**Gate 11a** (all of it, for seven days)
-- [ ] No lost highlight, no wrong place, no open `PROBLEM:`, a good backup each night. The person didn't need BookOrbit.
-- [ ] Everything in BookOrbit that matters is in Quire or Zotero: its books and highlights were counted against `q books`. The person says yes to stopping it.
-
-Then, and only then:
-
-1. Its data once more to the backup (step 1, point 6).
-2. Turn off its jobs: comment out the lines in the crontab, or `systemctl --user disable --now <timer>`. Not the job that step 9 kept.
-3. Stop it so that it stays stopped, without deleting anything:
-   ```sh
-   docker update --restart=no <BOOKORBIT> && docker stop <BOOKORBIT>
-   ```
-   Do the same for a database container that only BookOrbit uses. If several services share one Compose file, a later `docker compose up -d` would start it again: comment out its section, with the person's yes. No `docker compose down`, no `-v`.
-4. **PERSON:** on the Kindle, move BookOrbit's plugin folder from `koreader/plugins/` to `koreader/` with `.old` at the end; restart KOReader and sync.
-5. After a month without missing it, the person decides what to do with its data. Not you.
-
-**Gate 11b**
-- [ ] BookOrbit shows `Exited`. Quire, WebDAV and the Kindle sync still work: make one highlight each way once more, and `q status`.
-- [ ] `PROGRESS.md` says how to go back: `docker update --restart=unless-stopped <BOOKORBIT> && docker start <BOOKORBIT>`.
 
 ---
 
@@ -441,6 +295,7 @@ Then, and only then:
 - **A new paper:** save it to Zotero, drag it into *Quire*. A few minutes after Zotero has synced it is in Quire on the shelf *Zotero*.
 - **Reading:** Kindle: sync before and after. Phone, iPad, computer: Quire in the app or browser.
 - **Gathering highlights of a paper:** in Zotero, right-click the paper → *Add Note from Annotations*. Of a book: Quire's highlights page, or ask Claude through the Quire connector.
+- **What to back up by hand,** should you ever want to: the Books folder, `highlights.db` in Quire's data folder, and Zotero.
 - **Done with a paper:** take it out of the collection *Quire* or leave it. Its highlights stay in both places. Deleting a highlight in one place deletes it in the other.
 - **Formulas and tables:** the text view is made from the PDF by a program. For numbers that matter, look at the original pages.
 - **Quire's version stays fixed.** To update later: backup, change `image:` to `:latest` (or `:voice`), step 2 once more.
@@ -465,7 +320,15 @@ mv "<DATA>" "<DATA>.replaced-$(date +%Y%m%d-%H%M)" && mkdir "<DATA>"
 tar xzf "<BACKUP>/data/<the archive>" -C "<DATA>" --strip-components=1
 docker compose up -d <SERVICE>
 ```
-(Works if `<DATA>` is a folder, `bind` in step 0. For a `volume`, ask for help.) If the job from step 10 runs, take it out of the crontab before. Quire builds covers and PDF text again by itself.
+(Works if `<DATA>` is a folder, `bind` in step 0. For a `volume`, ask for help.) If the job from step 5 runs, take it out of the crontab before. Quire builds covers and PDF text again by itself.
+
+**Only the highlights**, for example into a new Quire, or when some are missing. This needs nothing but one `highlights.db`, from Quire's data folder or from
+`<BACKUP>/highlights/`. Nothing Quire has is changed, and what was deleted on purpose stays deleted. Highlights whose home is Zotero come back from Zotero. Add the books first:
+
+```sh
+docker exec -i <CONTAINER> python3 /data/quire-tool.py restore         < "<the highlights.db>"     # only shows what it would do
+docker exec -i <CONTAINER> python3 /data/quire-tool.py restore --write < "<the highlights.db>"
+```
 
 **To take Zotero out again:** Quire → Zotero → Connection → *Disconnect*. Papers and highlights stay in both places and no longer sync.
 
@@ -492,8 +355,9 @@ First always `q status`, `q waiting`, and `docker logs --tail 80 <CONTAINER> 2>&
 | `Zotero asked Quire to wait a little` | Normal with many papers. Wait some minutes. |
 | `This PDF has no text (a scan)` | Highlights can't be placed on a scan without a text layer. Zotero and Quire can still show it. |
 | `NOT IN ZOTERO YET` after `q sync` | Wait a minute and sync again. If it stays: is `may write` True? |
-| `LOOK AT IT` in `zotero-check` | The words under the mark differ. Look at it in Zotero: with hyphens, footnote numbers and formulas the mark can still be right. Really on other words: report it as in step 5. |
-| The Kindle doesn't show new highlights | Sync in KOReader (**Tools → Quire sync → Sync highlights now**), with Wi-Fi on; **Test connection**. Then compare the file's identity (step 9). |
+| `… highlight(s) only in Quire, not in Zotero` | The line names each and says why. *It stands on no words of the PDF*: a mark on a figure or a scan; mark the words beside it instead. *Zotero refused it*: change its note or colour once, so that it is sent again; if it stays, report it as in step 4. They are safe in `highlights.db`. |
+| `LOOK AT IT` in `zotero-check` | The words under the mark differ. Look at it in Zotero: with hyphens, footnote numbers and formulas the mark can still be right. Really on other words: report it as in step 4. |
+| The Kindle doesn't show new highlights | Sync in KOReader (**Tools → Quire sync → Sync highlights now**), with Wi-Fi on; **Test connection**. Then compare the file's identity (part E of the extras). |
 | `BACKUP FAILED: … no .quire-backup file` | The backup disk isn't mounted. Don't create the marker again in an empty folder. |
 | `No space left on device` | `df -h`. Quire's `tts`, `pdf` and `covers` folders can be rebuilt, but ask before clearing anything. |
 

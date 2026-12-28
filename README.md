@@ -224,8 +224,8 @@ chart button in the library.
    the container itself. The address has to start with `https://`; only on the same computer, in your
    home network or over Tailscale does Quire accept `http://`.
 3. Choose a collection in the list, for example one you call *Quire*, and tick **Bring its papers into
-   Quire by themselves**. What you put in it appears on the shelf *Zotero* a few minutes after Zotero
-   has synced. Papers in collections inside it don't come along.
+   Quire by themselves**. What you put in it appears under *Journals* a few minutes after Zotero
+   has synced (the files are in the folder *Zotero*). Papers in collections inside it don't come along.
 
 **One home for everything: Zotero for papers, Quire for books.** [ZOTERO-GUIDE.md](ZOTERO-GUIDE.md) sets this up in six steps that your
 own Claude can carry out with you. [ZOTERO-EXTRAS.md](ZOTERO-EXTRAS.md) has the optional rest: old highlights, shelves, merged journal issues, leaving BookOrbit.

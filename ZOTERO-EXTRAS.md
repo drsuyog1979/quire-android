@@ -21,7 +21,7 @@ unchanged, and so do its *Going back* and *Troubleshooting*. Before each part ru
 ## Part A. Claude's own work inside Quire (money)
 
 `status` shows how Claude is set up in Quire. If it says `on, by api`, every use is paid per use. Two things run without being asked: reading the
-abstracts in *Journals*, and writing daily recall questions. **PERSON** decides: keep both, or turn off either. To turn both off, add under `environment:`
+abstracts of papers added straight to Quire (of a Zotero paper only when its page is opened), and writing daily recall questions. **PERSON** decides: keep both, or turn off either. To turn both off, add under `environment:`
 
 ```yaml
       QUIRE_AI_OFF: "journals, recall"

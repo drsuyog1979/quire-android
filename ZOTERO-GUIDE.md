@@ -242,7 +242,7 @@ This proves the whole idea before anything big moves. Choose a paper whose PDF h
    q follow <COLLECTION> on
    q sync; q waiting; q books Zotero
    ```
-   The paper gets the shelf **Zotero**. If the very same file already lay in the Books folder, Quire uses that one and leaves it on its shelf: then it isn't on the
+   The paper gets the shelf **Zotero**; in the app and on the Kindle it shows under **Journals**. If the very same file already lay in the Books folder, Quire uses that one and leaves it on its shelf: then it isn't on the
    shelf Zotero, but `q books` shows it. Note its id (32 characters) as `<PAPER>`.
 3. **PERSON makes five highlights**, each on different words of a few to twenty words, and tells you where they made which:
 
@@ -251,7 +251,7 @@ This proves the whole idea before anything big moves. Choose a paper whose PDF h
    | A | phone | open the paper in Quire, view *original pages* | a highlight |
    | B | phone | the same paper, *text view* | a highlight with a note |
    | C | iPad or computer | Quire in the browser | a highlight running over two lines, if possible from one column |
-   | D | Kindle | Quire Reader: Wi-Fi on, ☰ → **Refresh the library**, open the paper from the shelf Zotero, mark, close it. Or KOReader: **Tools → Quire sync → Text view of PDFs…**, pick the paper, mark, then **Sync highlights now** | a highlight with a note |
+   | D | Kindle | Quire Reader: Wi-Fi on, ☰ → **Refresh the library**, open the paper from Journals, mark, close it. Or KOReader: **Tools → Quire sync → Text view of PDFs…**, pick the paper, mark, then **Sync highlights now** | a highlight with a note |
    | E | Zotero on the computer | open the PDF, mark, sync | a highlight |
 
    Leave out a device they don't own.
@@ -298,7 +298,7 @@ What has to survive is short: the Books folder, `highlights.db`, and Zotero with
 
 ## Every day from now on (for the person)
 
-- **A new paper:** save it to Zotero, drag it into *Quire*. A few minutes after Zotero has synced it is in Quire on the shelf *Zotero*.
+- **A new paper:** save it to Zotero, drag it into *Quire*. A few minutes after Zotero has synced it is in Quire under *Journals*. There, "By journal" groups the papers by journal, and Under way, Unread and Read narrow them down.
 - **Reading:** Kindle: have Wi-Fi on when you begin and when you stop, so that it syncs. Phone, iPad, computer: Quire in the app or browser.
 - **Gathering highlights of a paper:** in Zotero, right-click the paper → *Add Note from Annotations*. Of a book: Quire's highlights page, or ask Claude through the Quire connector.
 - **What to back up by hand,** should you ever want to: the Books folder, `highlights.db` in Quire's data folder, and Zotero.

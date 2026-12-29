@@ -110,6 +110,11 @@ but it changes nothing in it. So far it has been used on one model, a Kindle Voy
 its ends, its colour or its note. Hold a picture to enlarge it. The first time you look up a word, it offers to fetch an English dictionary from your server.
 Papers and PDFs open as text; for the original pages of a PDF, use KOReader.
 
+**Claude on the Kindle:** if Claude is set up on your server, tap the top of a page and choose **Claude** to ask about the book or
+build its X-Ray. Tap a highlight, or mark one to three words, and choose **Ask Claude**; **Meaning here** says what a word means in its sentence. Hold a
+paper in the list for its abstract and appraisal, and tap **Ask Claude** on the home to ask all your books or what to read next. Asking needs
+Wi-Fi; what was once answered can be read without it. Claude does nothing until you tap one of these.
+
 **If it doesn't start,** make sure KOReader isn't open, then look into `quire-reader/log.txt` on the Kindle. **"The password isn't
 right"** or no connection: correct `server.txt` and start it again. **To remove it,** delete `quire-reader` and `extensions/quire-reader`.
 

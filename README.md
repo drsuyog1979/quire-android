@@ -182,7 +182,7 @@ there, and Quire builds whole chapters ahead so you can listen offline. Without 
 - **What next?**: suggestions from your reading log, based on what you finished, set aside,
   rated and highlighted.
 
-These appear once Claude is set up, in one of two ways:
+These appear once Claude is set up, in one of two ways (step 4 of [CLAUDE-GUIDE.md](CLAUDE-GUIDE.md) does the first one with you):
 
 1. **Your Claude subscription (Pro or Max)**, with no API costs. Make a sign-in token:
    ```sh
@@ -264,21 +264,28 @@ docker exec -i quire sh -c 'curl -s -H "Authorization: Bearer $QUIRE_PASSWORD" -
 
 This lets Claude (claude.ai and the Claude apps) read your library, reading log, highlights,
 words and Ask chats. You can then ask things like "What did I highlight about habits?" or "Suggest my
-next book". It needs a public **https** address that reaches port 8106. With Tailscale Funnel:
+next book". It costs nothing extra: it counts towards your Claude plan like any other chat.
+
+[CLAUDE-GUIDE.md](CLAUDE-GUIDE.md) sets it up step by step, with a check after each step, and your own Claude can carry it out with you.
+In short: port 8106 needs a public **https** address **without a port number**, since Claude accepts only the standard port 443. With
+Tailscale Funnel, the connector's four paths can share one address with Quire:
 
 ```sh
-tailscale funnel --bg --https=8443 8106
+for p in /mcp /oauth /.well-known/oauth-protected-resource /.well-known/oauth-authorization-server; do
+  tailscale funnel --bg --set-path="$p" "http://127.0.0.1:8106$p"; done
 ```
 
-Set it in `docker-compose.yml`, then run `docker compose up -d`:
+(First look at `tailscale funnel status`: if something at port 443 is marked *tailnet only*, this would make it public.)
+Set the address in `docker-compose.yml`, then run `docker compose up -d`:
 ```yaml
-QUIRE_MCP_BASE_URL: "https://my-pc.tailnet.ts.net:8443"
+QUIRE_MCP_BASE_URL: "https://my-pc.tailnet.ts.net"
 QUIRE_READER_NAME: "Asha"
 ```
 
-To add it, go to Claude → **Settings → Connectors → Add custom connector**. Name it Quire and use
-the URL `https://my-pc.tailnet.ts.net:8443/mcp`. Click **Connect**, enter your Quire password,
-and allow it. In a chat, turn Quire on in the tools menu.
+In Claude, open [Connectors](https://claude.ai/customize/connectors), choose **+ Add › Add custom connector**, and enter
+`https://my-pc.tailnet.ts.net/mcp`. Connect, enter your Quire password, and allow it. In a chat, turn Quire on under **+ › Connectors**.
+
+An address with `:8443`, as this page said until December 2026, no longer works with Claude. Follow the guide from its step 1.
 
 ### Send Ask chats to a Claude project
 

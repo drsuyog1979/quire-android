@@ -73,6 +73,9 @@ password does the protecting.
   7 days.
 
 Use the latest Android app (0.5.1 or later), so **+** in the library can add EPUBs and PDFs from the phone.
+With 0.6.0 or later, you can also share an EPUB or PDF to Quire from any app's share menu; Quire then asks for the shelf.
+Quire installed from Chrome as a web app can do the same, if your address is https. If Quire isn't in the share menu after an update,
+remove it from the phone and install it again. Both need a server updated on 30 December 2026 or later.
 
 On first launch, enter your server address. A fallback address, such as the home Wi-Fi one,
 is optional. Then sign in with your password. Long-press the app icon and choose
